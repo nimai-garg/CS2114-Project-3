@@ -1,5 +1,7 @@
 package CheckOutRushGame;
 
+import java.util.List;
+
 public class CheckoutSessionTest extends student.TestCase
 {
     private CheckoutSession session;
@@ -222,6 +224,24 @@ public class CheckoutSessionTest extends student.TestCase
         assertTrue(session.submitCheckout(2.89));
         assertTrue(session.submitChange(session.getCashGiven() - 2.89));
         assertEquals(0.0, session.getPlayer().getCheckoutAccuracy(), 0.001);
+    }
+
+    public void testScannedCartStartsEmptyForNextCustomer()
+    {
+        startExpress("credit");
+
+        GroceryItem firstItem = session.scanNextItem();
+        List<GroceryItem> firstCart = session.getScannedItems();
+        assertTrue(session.submitCheckout(firstItem.getPrice()));
+
+        session.startCheckOut();
+        assertTrue(session.getScannedItems().isEmpty());
+
+        GroceryItem secondItem = session.scanNextItem();
+        assertEquals(1, session.getScannedItems().size());
+        assertSame(secondItem, session.getScannedItems().get(0));
+        assertEquals(1, firstCart.size());
+        assertSame(firstItem, firstCart.get(0));
     }
 
     public void testPaymentAfterDeadlineCannotCompleteSale()
