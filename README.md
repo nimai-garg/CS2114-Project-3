@@ -1,13 +1,13 @@
-# Checkout Rush — Deliverable 4: Second Prototype + Tests
+# Checkout Rush — Deliverable 5: Final Build
 
 ## How to Run the Project
 
 Open `CS2114-Project-3` in Eclipse with `CS2-Support`, `CS2GraphWindowLib`, and `CS2DataStructuresLib` in the same workspace. The code and tests are in `src/CheckOutRushGame/`. Enable **Project > Build Automatically** to compile them.
 
-- **Game:** Right-click `Main.java` and select **Run As > Java Application**. In the console, choose **1** to serve the next customer or **2** to switch lanes. Type `scan` once per item, then enter the total and the change if prompted.
-- **Tests:** Right-click the package and select **Run As > JUnit Test**. In the JUnit run configuration, select **Java 21** under **JRE** and enter `-Djava.security.manager=allow` under **Arguments > VM arguments** for `student.TestCase`. All 54 tests passed. The 53 model tests run independently of the view. `CheckoutConsoleTest` checks console input recovery.
+- **Game:** Right-click `Main.java` and select **Run As > Java Application**. In the console, choose **1** to serve the next customer or **2** to switch lanes. Type `scan` once per item, then enter the total and the change if prompted. During checkout, use `cart` to review scanned prices or enter `calc 2.50 + 3.25` to use the calculator.
+- **Tests:** Right-click the package and select **Run As > JUnit Test**. In the JUnit run configuration, select **Java 17 or 21** under **JRE** and enter `-Djava.security.manager=allow` under **Arguments > VM arguments** for `student.TestCase`. The final suite passed all 59 tests with Java 17. The 57 model tests run independently of the view. The two `CheckoutConsoleTest` methods exercise input recovery, sale display, and the calculator through the game.
 
-## Reflection
+## Deliverable 4 Reflection
 
 Deliverable 3 predicted changes to four classes. The Express Lane touched those four:
 
@@ -22,14 +22,9 @@ Compared with the D3 plan, we added manual scanning to exercise the early-paymen
 
 The console updates after input, so it reports expiration on the next input if the player pauses. A read-only checkout status object would make the next display cheaper to add by providing the lane counts, timer, and payment phase in one call.
 
-## Next Steps
+## Final Build
 
-1. **Stephen (Siqi Chen)** — Playtest early and late shifts, adjust difficulty if needed, and rerun the model tests.
-2. **Sudeep Rawal** — Polish the console prompts and shift recap based on the playtest.
-3. **Nimai Garg** — Verify the game and tests from a clean checkout and lead the demo rehearsal.
-
-- **Committed:** Express Lane and difficulty scaling across shifts.
-- **Dropped:** Helper mode, unusual customer types, graphical animations, coupons, separate sale prices, inflation, staggered arrivals, and patience decay while waiting.
+The final build keeps the Express Lane and seven-day career. It adds daily price inflation, sale prices, a scanned-cart review, and checkout accuracy as a separate measure from reputation. Wrong amounts cost five seconds, giving the player time to correct an error before the checkout timer expires.
 
 ### Three-Minute Demo
 
@@ -42,32 +37,32 @@ The console updates after input, so it reports expiration on the next input if t
 | 1:50–2:45 | Show the updated waiting counts and the passing tests for routing, interleaved FIFO, and shift completion. |
 | 2:45–3:00 | Allow time for transitions and closing. |
 
-## Attribution & GenAI Note
+## Final Attribution
 
-### File Attribution Table
+The team contribution column carries forward the existing attribution and includes contributions supported by repository history. The final-build column records the AI-assisted changes made at Nimai Garg's request.
 
-| Class / Test File | Team Member | Contribution Type |
+| Class or test file | Team contribution | AI-assisted final-build work |
 | --- | --- | --- |
-| `CalculatorView.java` | Sudeep, Nimai | Wrote, revised, tested |
-| `CheckoutConsoleTest.java` | Nimai, Sudeep | Wrote, revised |
-| `CheckoutGame.java` | Stephen, Sudeep, Nimai | Wrote, revised, tested |
-| `CheckoutGameTest.java` | Stephen, Sudeep, Nimai | Wrote, revised, tested |
-| `CheckoutSession.java` | Nimai, Stephen, Sudeep | Wrote, revised, tested |
-| `CheckoutSessionTest.java` | Nimai, Stephen | Wrote, revised |
-| `CheckoutView.java` | Sudeep | Wrote, revised, tested |
-| `Customer.java` | Nimai, Stephen, Sudeep | Wrote, tested |
-| `CustomerTest.java` | Stephen, Sudeep, Nimai | Wrote, tested |
-| `EmptyQueueException.java` | Stephen | Wrote, reviewed |
-| `GameController.java` | Nimai | Wrote, reviewed, tested |
-| `GroceryItem.java` | Stephen | Wrote, tested |
-| `GroceryItemTest.java` | Stephen | Wrote, tested |
-| `GroceryLib.java` | Stephen, Sudeep | Wrote, reviewed |
-| `Main.java` | Stephen, Sudeep, Nimai | Revised, tested |
-| `Player.java` | Nimai, Sudeep | Wrote, revised, tested |
-| `Queue.java` | Nimai, Stephen | Wrote, tested |
-| `QueueTest.java` | Stephen, Sudeep | Wrote, tested |
-| `ToolClass.java` | Nimai | Wrote, reviewed, tested |
+| `Calculator.java` | Sudeep Rawal added and revised the calculator. | Revised expression parsing, error handling, and numeric limits. |
+| `CalculatorView.java` | Sudeep Rawal and Nimai Garg wrote, revised, and tested the calculator display. | |
+| `CheckoutConsoleTest.java` | Nimai Garg and Sudeep Rawal wrote and revised the console tests. | Added coverage for sale prices, cart review, and calculator input. |
+| `CheckoutGame.java` | Siqi Chen, Sudeep Rawal, and Nimai Garg wrote, revised, and tested the career model. | Exposed the final win outcome to the view. |
+| `CheckoutGameTest.java` | Siqi Chen, Sudeep Rawal, and Nimai Garg wrote, revised, and tested the career cases. | Verified win and loss outcomes and updated the full-career test to handle cents exactly. |
+| `CheckoutSession.java` | Nimai Garg, Siqi Chen, and Sudeep Rawal wrote, revised, and tested checkout and lane logic. | Added scanned-cart review, checkout accuracy tracking, exact-cent item totals, and a model-level timeout guard. |
+| `CheckoutSessionTest.java` | Nimai Garg and Siqi Chen wrote and revised the checkout and lane tests. | Added coverage for sale totals and change, timeout during payment, and checkout accuracy. |
+| `CheckoutView.java` | Siqi Chen introduced the checkout view. Sudeep Rawal wrote, revised, and tested its console display. | Updated prompts, cart display, game summaries, and console spacing. |
+| `Customer.java` | Nimai Garg, Siqi Chen, and Sudeep Rawal wrote and tested the customer model. | Added day-based pricing and sale item generation for carts. |
+| `CustomerTest.java` | Siqi Chen, Sudeep Rawal, and Nimai Garg wrote and tested the customer cases. | |
+| `EmptyQueueException.java` | Siqi Chen wrote and reviewed the queue exception. | |
+| `GameController.java` | Nimai Garg wrote, reviewed, and tested the controller. Sudeep Rawal updated timer and console flow. | Added cart and calculator commands, tightened amount input, and refreshed the countdown after each input. |
+| `GroceryItem.java` | Siqi Chen wrote and tested the grocery item model. | Added daily price increases and sale prices calculated in cents. |
+| `GroceryItemTest.java` | Siqi Chen wrote and tested the grocery item cases. | Added price rounding and sale display tests. |
+| `GroceryLib.java` | Siqi Chen and Sudeep Rawal wrote and reviewed the grocery catalog. | |
+| `Main.java` | Siqi Chen, Sudeep Rawal, and Nimai Garg revised and tested the application entry point. | |
+| `Player.java` | Nimai Garg and Sudeep Rawal wrote, revised, and tested the player model. | Added first-attempt checkout accuracy. |
+| `Queue.java` | Nimai Garg and Siqi Chen wrote and tested the custom linked queue. | |
+| `QueueTest.java` | Siqi Chen and Sudeep Rawal wrote and tested the queue cases. | |
+| `ToolClass.java` | Nimai Garg wrote, reviewed, and tested the console helpers. | |
 
-### GenAI Usage Note
-
+## GenAI Usage Note
 GenAI was used for revising a minor part of our checkoutView class

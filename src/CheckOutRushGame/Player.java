@@ -4,6 +4,8 @@ public class Player
 {
     private double totalRating;
     private int ratingCount;
+    private int checkoutAttempts;
+    private int accurateCheckouts;
 
     public void updateReputation(double rating)
     {
@@ -23,6 +25,24 @@ public class Player
             return 0;
         }
         return totalRating / ratingCount;
+    }
+
+    void recordCheckout(boolean accurate)
+    {
+        checkoutAttempts++;
+        if (accurate)
+        {
+            accurateCheckouts++;
+        }
+    }
+
+    public double getCheckoutAccuracy()
+    {
+        if (checkoutAttempts == 0)
+        {
+            return 0;
+        }
+        return 100.0 * accurateCheckouts / checkoutAttempts;
     }
 
     public int getRatingCount()

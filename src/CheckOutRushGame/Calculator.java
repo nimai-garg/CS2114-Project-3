@@ -1,205 +1,210 @@
-
 package CheckOutRushGame;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Locale;
 
 public class Calculator
 {
-    public Calculator()
-    {
-    }
-
     public String calculate(String expression)
     {
-        if (locateErrors(expression))
-        {
-            return "Error";
-        }
-
         try
         {
-            expression = expression.replaceAll("\\s+", "");
-
-            while (expression.contains("("))
-            {
-                int lastOpen = expression.lastIndexOf('(');
-                int firstClose = expression.indexOf(')', lastOpen);
-
-                if (firstClose == -1)
-                {
-                    return "Error";
-                }
-
-                String subExpr = expression.substring(
-                    lastOpen + 1, firstClose);
-
-                double subResult = evaluateBasic(subExpr);
-
-                expression = expression.substring(0, lastOpen)
-                    + subResult
-                    + expression.substring(firstClose + 1);
-            }
-
-            double total = evaluateBasic(expression);
-
-            if (!Double.isFinite(total))
-            {
-                return "Error";
-            }
-
-            return String.format("%.2f", total);
+            return String.format(Locale.US, "%.2f", evaluate(expression));
         }
-        catch (Exception e)
+        catch (IllegalArgumentException exception)
         {
-            return "Error";
+            return "Error: " + exception.getMessage();
         }
-    }
-
-    private double evaluateBasic(String expr)
-    {
-        List<Double> numbers = new ArrayList<>();
-        List<Character> operators = new ArrayList<>();
-
-        int i = 0;
-
-        while (i < expr.length())
-        {
-            char c = expr.charAt(i);
-
-            if (isBasicOperator(c))
-            {
-                if (c == '-' && (i == 0
-                    || isBasicOperator(expr.charAt(i - 1))))
-                {
-                    int start = i;
-                    i++;
-
-                    while (i < expr.length()
-                        && (Character.isDigit(expr.charAt(i))
-                            || expr.charAt(i) == '.'))
-                    {
-                        i++;
-                    }
-
-                    numbers.add(Double.parseDouble(
-                        expr.substring(start, i)));
-
-                    continue;
-                }
-
-                operators.add(c);
-                i++;
-            }
-            else
-            {
-                int start = i;
-
-                while (i < expr.length()
-                    && (Character.isDigit(expr.charAt(i))
-                        || expr.charAt(i) == '.'))
-                {
-                    i++;
-                }
-
-                numbers.add(Double.parseDouble(
-                    expr.substring(start, i)));
-            }
-        }
-
-        // Handle multiplication and division first
-        for (int j = 0; j < operators.size(); j++)
-        {
-            char op = operators.get(j);
-
-            if (op == '*' || op == '/')
-            {
-                double left = numbers.get(j);
-                double right = numbers.get(j + 1);
-
-                double res = (op == '*')
-                    ? left * right
-                    : left / right;
-
-                numbers.set(j, res);
-                numbers.remove(j + 1);
-                operators.remove(j);
-
-                j--;
-            }
-        }
-
-        // Handle addition and subtraction
-        double result = numbers.get(0);
-
-        for (int j = 0; j < operators.size(); j++)
-        {
-            char op = operators.get(j);
-            double right = numbers.get(j + 1);
-
-            if (op == '+')
-            {
-                result += right;
-            }
-            else if (op == '-')
-            {
-                result -= right;
-            }
-        }
-
-        return result;
     }
 
     public boolean locateErrors(String expression)
     {
-        if (expression == null || expression.trim().isEmpty())
+        try
+        {
+            evaluate(expression);
+            return false;
+        }
+        catch (IllegalArgumentException exception)
         {
             return true;
         }
+    }
 
-        int parenBalance = 0;
-
-        for (int i = 0; i < expression.length(); i++)
+    private double evaluate(String expression)
+    {
+        if (expression == null || expression.isBlank())
         {
-            char c = expression.charAt(i);
+            throw new IllegalArgumentException("Expression cannot be empty.");
+        }
+        if (expression.length() > 256)
+        {
+            throw new IllegalArgumentException("Expression is too long.");
+        }
 
-            if (!Character.isDigit(c) && !isBasicOperator(c)
-                && c != '(' && c != ')' && c != '.' && c != ' ')
+        char previous = ' ';
+        for (char character : expression.toCharArray())
+        {
+            if (Character.isWhitespace(character))
             {
-                return true;
+                continue;
             }
-
-            if (c == '(')
+            if (!isDigit(character) && !isOperator(character)
+                && character != '.' && character != '(' && character != ')')
             {
-                parenBalance++;
+                throw new IllegalArgumentException(
+                    "Invalid character '" + character + "' found.");
             }
-            else if (c == ')')
+            if (isOperator(previous) && isOperator(character))
             {
-                parenBalance--;
+                throw new IllegalArgumentException(
+                    "Consecutive operators are not allowed.");
+            }
+            previous = character;
+        }
 
-                if (parenBalance < 0)
+        Parser parser = new Parser(expression);
+        double result = parser.sum();
+        if (parser.hasInput())
+        {
+            throw new IllegalArgumentException("Expected an arithmetic operator.");
+        }
+        return result;
+    }
+
+    private static boolean isDigit(char character)
+    {
+        return character >= '0' && character <= '9';
+    }
+
+    private static boolean isOperator(char character)
+    {
+        return character == '+' || character == '-' || character == '*'
+            || character == '/';
+    }
+
+    private static class Parser
+    {
+        private final String expression;
+        private int position;
+
+        Parser(String expression)
+        {
+            this.expression = expression;
+        }
+
+        double sum()
+        {
+            double value = product();
+            while (true)
+            {
+                if (take('+'))
                 {
-                    return true;
+                    value = checked(value + product());
                 }
-            }
-
-            if (isBasicOperator(c)
-                && i < expression.length() - 1)
-            {
-                char nextChar = expression.charAt(i + 1);
-
-                if (isBasicOperator(nextChar))
+                else if (take('-'))
                 {
-                    return true;
+                    value = checked(value - product());
+                }
+                else
+                {
+                    return value;
                 }
             }
         }
 
-        return parenBalance != 0;
-    }
+        private double product()
+        {
+            double value = factor();
+            while (true)
+            {
+                if (take('*'))
+                {
+                    value = checked(value * factor());
+                }
+                else if (take('/'))
+                {
+                    double divisor = factor();
+                    if (divisor == 0)
+                    {
+                        throw new IllegalArgumentException("Cannot divide by zero.");
+                    }
+                    value = checked(value / divisor);
+                }
+                else
+                {
+                    return value;
+                }
+            }
+        }
 
-    private boolean isBasicOperator(char c)
-    {
-        return c == '+' || c == '-' || c == '*' || c == '/';
+        private double factor()
+        {
+            boolean negative = take('-');
+            double value;
+            if (take('('))
+            {
+                value = sum();
+                if (!take(')'))
+                {
+                    throw new IllegalArgumentException("Expected a closing parenthesis.");
+                }
+            }
+            else
+            {
+                value = number();
+            }
+            return negative ? -value : value;
+        }
+
+        private double number()
+        {
+            hasInput();
+            int start = position;
+            while (position < expression.length())
+            {
+                char character = expression.charAt(position);
+                if (!isDigit(character) && character != '.')
+                {
+                    break;
+                }
+                position++;
+            }
+            try
+            {
+                return checked(Double.parseDouble(expression.substring(start, position)));
+            }
+            catch (NumberFormatException exception)
+            {
+                throw new IllegalArgumentException("Expected a valid number.");
+            }
+        }
+
+        private double checked(double value)
+        {
+            if (!Double.isFinite(value) || Math.abs(value) >= Long.MAX_VALUE / 100.0)
+            {
+                throw new IllegalArgumentException("Result is too large.");
+            }
+            return value;
+        }
+
+        private boolean take(char expected)
+        {
+            if (hasInput() && expression.charAt(position) == expected)
+            {
+                position++;
+                return true;
+            }
+            return false;
+        }
+
+        private boolean hasInput()
+        {
+            while (position < expression.length()
+                && Character.isWhitespace(expression.charAt(position)))
+            {
+                position++;
+            }
+            return position < expression.length();
+        }
     }
 }

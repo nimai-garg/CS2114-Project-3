@@ -68,6 +68,11 @@ public class CheckoutGame
         return finished;
     }
 
+    public boolean isWon()
+    {
+        return finished && !checkoutSession.hasTimedOut();
+    }
+
     public double getHighestReputation()
     {
         return highestReputation;

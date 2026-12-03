@@ -29,6 +29,21 @@ public class CheckoutConsoleTest extends student.TestCase
         assertTrue(output.contains("Checkout Rush closed."));
     }
 
+    public void testRegularCheckoutShowsSaleAndExplainsCart()
+        throws Exception
+    {
+        String output = runConsole("1", "cart", "scan", "cart",
+            "calc 2(3)", "calc 1/(2-2)", "calc 4-(1-3)");
+
+        assertTrue(output.contains("No items scanned yet."));
+        assertTrue(output.contains("Scanned items:"));
+        assertTrue(output.contains("(sale, was $"));
+        assertTrue(output.contains("Time remaining:"));
+        assertTrue(output.contains("Expected an arithmetic operator."));
+        assertTrue(output.contains("Cannot divide by zero."));
+        assertTrue(output.contains("Calculator: 6.00"));
+    }
+
     private String runConsole(String... commands) throws Exception
     {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();

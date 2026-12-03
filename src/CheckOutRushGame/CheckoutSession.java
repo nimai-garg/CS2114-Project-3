@@ -1,9 +1,13 @@
 package CheckOutRushGame;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class CheckoutSession
 {
     private static final int EXPRESS_ITEM_LIMIT = 3;
     private final Player player;
+    private final List<GroceryItem> scannedItems = new ArrayList<>();
     private final Queue<Customer> customers = new Queue<>();
     private final Queue<Customer> expressQueue = new Queue<>();
     private boolean expressLaneActive;
@@ -13,6 +17,7 @@ public class CheckoutSession
     private long totalCents;
     private long cashCents;
     private boolean awaitingChange;
+    private boolean checkoutHadError;
     private boolean finished;
     private boolean timedOut;
     private double lastRating;
@@ -31,7 +36,7 @@ public class CheckoutSession
         }
         // Every shift offers both lanes, including when generated carts grow.
         addCustomer(new Customer(currDay, EXPRESS_ITEM_LIMIT));
-        addCustomer(new Customer(currDay, Math.max(4, currDay + 2)));
+        addCustomer(new Customer(currDay, Math.max(4, currDay + 2), true));
         for (int i = 2; i < currDay + 4; i++)
         {
             addCustomer(new Customer(currDay));
@@ -104,6 +109,8 @@ public class CheckoutSession
             throw new IllegalStateException("No customers are waiting in this lane.");
         }
         currentCustomer = lane.dequeue();
+        scannedItems.clear();
+        checkoutHadError = false;
         totalCents = 0;
         cashCents = 0;
         penaltySeconds = 0;
@@ -113,15 +120,22 @@ public class CheckoutSession
 
     public GroceryItem scanNextItem()
     {
-        requireActiveCheckout();
+        requireTimeRemaining();
         GroceryItem item = currentCustomer.getGroceryQueue().dequeue();
-        totalCents += Math.round(item.getPrice() * 100);
+        scannedItems.add(item);
+        totalCents += item.getPriceCents();
         return item;
+    }
+
+    public List<GroceryItem> getScannedItems()
+    {
+        requireActiveCheckout();
+        return List.copyOf(scannedItems);
     }
 
     public boolean submitCheckout(double amount)
     {
-        requireActiveCheckout();
+        requireTimeRemaining();
         if (awaitingChange || !currentCustomer.getGroceryQueue().isEmpty())
         {
             throw new IllegalStateException("The checkout is not accepting a total.");
@@ -130,6 +144,7 @@ public class CheckoutSession
         if (Math.abs(amount - totalCents / 100.0) > 0.000001)
         {
             penaltySeconds += 5;
+            checkoutHadError = true;
             return false;
         }
         if ("credit".equals(currentCustomer.getPayment()))
@@ -146,7 +161,7 @@ public class CheckoutSession
 
     public boolean submitChange(double amount)
     {
-        requireActiveCheckout();
+        requireTimeRemaining();
         if (!awaitingChange)
         {
             throw new IllegalStateException("Submit the total first.");
@@ -155,6 +170,7 @@ public class CheckoutSession
         if (Math.abs(amount - (cashCents - totalCents) / 100.0) > 0.000001)
         {
             penaltySeconds += 5;
+            checkoutHadError = true;
             return false;
         }
         completeCheckout();
@@ -192,6 +208,7 @@ public class CheckoutSession
     private void completeCheckout()
     {
         lastRating = getCurrentRating();
+        player.recordCheckout(!checkoutHadError);
         player.updateReputation(lastRating);
         currentCustomer = null;
         awaitingChange = false;
@@ -217,6 +234,7 @@ public class CheckoutSession
             return false;
         }
         lastRating = 0;
+        player.recordCheckout(false);
         player.updateReputation(lastRating);
         currentCustomer = null;
         awaitingChange = false;
@@ -291,6 +309,15 @@ public class CheckoutSession
         if (currentCustomer == null)
         {
             throw new IllegalStateException("There is no active checkout.");
+        }
+    }
+
+    private void requireTimeRemaining()
+    {
+        requireActiveCheckout();
+        if (expireCheckoutIfNeeded())
+        {
+            throw new IllegalStateException("Time expired during checkout.");
         }
     }
 

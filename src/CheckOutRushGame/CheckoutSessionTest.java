@@ -202,6 +202,61 @@ public class CheckoutSessionTest extends student.TestCase
         assertEquals(1, session.getPlayer().getRatingCount());
     }
 
+    public void testSalePriceUsedForCashTotalAndChange()
+    {
+        Customer customer = shopper(1, "cash");
+        Queue<GroceryItem> cart = new Queue<>();
+        GroceryItem sale = new GroceryItem(GroceryLib.DORITOS, 2, true);
+        cart.enqueue(sale);
+        customer.setGroceryQueue(cart);
+        session.addCustomer(customer);
+        session.switchActiveLane();
+        session.startCheckOut();
+
+        assertTrue(session.getScannedItems().isEmpty());
+        assertSame(sale, session.scanNextItem());
+        assertSame(sale, session.getScannedItems().get(0));
+        expect(UnsupportedOperationException.class,
+            () -> session.getScannedItems().clear());
+        assertFalse(session.submitCheckout(3.61));
+        assertTrue(session.submitCheckout(2.89));
+        assertTrue(session.submitChange(session.getCashGiven() - 2.89));
+        assertEquals(0.0, session.getPlayer().getCheckoutAccuracy(), 0.001);
+    }
+
+    public void testPaymentAfterDeadlineCannotCompleteSale()
+    {
+        Customer customer = startExpress("credit");
+        double total = scanCart();
+        customer.setPatience(0);
+
+        expect(IllegalStateException.class, () -> session.submitCheckout(total));
+        assertTrue(session.hasTimedOut());
+        assertTrue(session.isFinished());
+        assertEquals(1, session.getPlayer().getRatingCount());
+        assertEquals(0.0, session.getPlayer().getCheckoutAccuracy(), 0.001);
+    }
+
+    public void testAccuracyIsSeparateFromReputation()
+    {
+        Customer first = shopper(1, "credit");
+        Customer second = shopper(1, "credit");
+        session.addCustomer(first);
+        session.addCustomer(second);
+        session.switchActiveLane();
+
+        session.startCheckOut();
+        assertTrue(session.submitCheckout(scanCart()));
+        assertEquals(100.0, session.getPlayer().getCheckoutAccuracy(), 0.001);
+
+        session.startCheckOut();
+        double total = scanCart();
+        assertFalse(session.submitCheckout(total + 1));
+        assertTrue(session.submitCheckout(total));
+        assertEquals(50.0, session.getPlayer().getCheckoutAccuracy(), 0.001);
+        assertEquals(5.0, session.getPlayer().getReputation(), 0.001);
+    }
+
     public void testReputationRejectsInvalidRatings()
     {
         Player player = session.getPlayer();

@@ -106,6 +106,7 @@ public class CheckoutGameTest extends student.TestCase
         game.nextSession();
 
         assertTrue(game.isFinished());
+        assertTrue(game.isWon());
         assertEquals(7, game.getCurrDay());
 
         game.endGame();
@@ -170,6 +171,7 @@ public class CheckoutGameTest extends student.TestCase
         game.nextSession();
 
         assertTrue(game.isFinished());
+        assertFalse(game.isWon());
         assertEquals(1, game.getCurrDay());
         assertSame(session, game.getCheckoutSession());
         assertEquals(1, game.getPlayer().getRatingCount());
@@ -195,21 +197,21 @@ public class CheckoutGameTest extends student.TestCase
             }
             session.startCheckOut();
 
-            double total = 0;
+            long totalCents = 0;
 
             while (!session.getCurrentCustomer().getGroceryQueue().isEmpty())
             {
                 GroceryItem item = session.scanNextItem();
-                total += item.getPrice();
+                totalCents += Math.round(item.getPrice() * 100);
             }
 
-            assertTrue(session.submitCheckout(total));
+            assertTrue(session.submitCheckout(totalCents / 100.0));
 
             if (session.isAwaitingChange())
             {
-                double change = session.getCashGiven() - total;
+                long changeCents = Math.round(session.getCashGiven() * 100) - totalCents;
 
-                assertTrue(session.submitChange(change));
+                assertTrue(session.submitChange(changeCents / 100.0));
             }
         }
 

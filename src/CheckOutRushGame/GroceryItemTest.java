@@ -31,6 +31,17 @@ public class GroceryItemTest extends student.TestCase
         assertEquals(2.00, cola.getPrice(), 0.001);
     }
 
+    public void testLaterDayPriceAndSaleRoundToCents()
+    {
+        GroceryItem regular = new GroceryItem(GroceryLib.DORITOS, 2, false);
+        GroceryItem sale = new GroceryItem(GroceryLib.DORITOS, 2, true);
+
+        assertEquals(3.61, regular.getPrice(), 0.001);
+        assertEquals(2.89, sale.getPrice(), 0.001);
+        assertEquals("Doritos Chips - $2.89 (sale, was $3.61)", sale.toString());
+        assertEquals(3.50, new GroceryItem(GroceryLib.DORITOS).getPrice(), 0.001);
+    }
+
     public void testConstructorNull()
     {
         try

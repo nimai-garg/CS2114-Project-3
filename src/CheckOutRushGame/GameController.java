@@ -1,9 +1,6 @@
 package CheckOutRushGame;
 
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
+import java.util.Locale;
 import java.util.NoSuchElementException;
 
 public class GameController
@@ -13,15 +10,6 @@ public class GameController
     private final CalculatorView calculatorView;
     private final Calculator calculator;
     private boolean checkoutPending;
-    private final ScheduledExecutorService timerExecutor =
-        Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread thread = new Thread(r);
-            thread.setDaemon(true);
-            return thread;
-        });
-
-    private ScheduledFuture<?> timerTask;
-
     public GameController()
     {
         game = new CheckoutGame();
@@ -71,16 +59,24 @@ public class GameController
         }
         if ("scan".equalsIgnoreCase(input))
         {
-            if (session.getCurrentCustomer().getItemCount() == 0)
-            {
-                checkoutView
-                    .displayMessage("All items have already been scanned.");
-            }
-            else
+            try
             {
                 checkoutView.displayScannedItem(session.scanNextItem());
             }
-            handlePlayerInput();
+            catch (EmptyQueueException exception)
+            {
+                checkoutView.displayMessage("All items have already been scanned.");
+            }
+            catch (IllegalStateException exception)
+            {
+                checkoutView.displayMessage(exception.getMessage());
+                endCheckOut();
+            }
+            return;
+        }
+        if ("cart".equalsIgnoreCase(input))
+        {
+            checkoutView.displayScannedItems(session.getScannedItems());
             return;
         }
         if ("switch".equalsIgnoreCase(input))
@@ -88,16 +84,10 @@ public class GameController
             handleSwitchLane();
             return;
         }
-        if ("calc".equals(input) || input.startsWith("calc "))
+        String command = input.toLowerCase(Locale.ROOT);
+        if ("calc".equals(command) || command.startsWith("calc "))
         {
-            String expression =
-                input.substring(4).replaceAll("([+*/-]) +(?=[+*/-])", "$1");
-
-            String result = calculator.calculate(expression);
-
-            calculatorView.displayResult(result);
-            
-            handlePlayerInput();
+            calculatorView.displayResult(calculator.calculate(input.substring(4)));
             return;
         }
         if (session.getCurrentCustomer().getItemCount() > 0)
@@ -108,6 +98,10 @@ public class GameController
         }
         try
         {
+            if (!input.matches("(?:[0-9]+(?:[.][0-9]{0,2})?|[.][0-9]{1,2})"))
+            {
+                throw new IllegalArgumentException("Expected a dollar amount.");
+            }
             double amount = Double.parseDouble(input);
             if (session.isAwaitingChange())
             {
@@ -122,6 +116,10 @@ public class GameController
                 checkoutView
                     .displayMessage("Incorrect total. Try again. (-5 seconds)");
             }
+        }
+        catch (IllegalStateException exception)
+        {
+            checkoutView.displayMessage(exception.getMessage());
         }
         catch (IllegalArgumentException exception)
         {
@@ -152,8 +150,7 @@ public class GameController
         {
             session.startCheckOut();
             checkoutPending = true;
-
-            startTimer(session);
+            checkoutView.displayCustomer(session.getCurrentCustomer());
         }
         catch (IllegalStateException exception)
         {
@@ -182,8 +179,6 @@ public class GameController
         {
             return;
         }
-
-        stopTimer();
 
         CheckoutSession session = game.getCheckoutSession();
 
@@ -252,28 +247,4 @@ public class GameController
         }
     }
 
-
-    private void startTimer(CheckoutSession session)
-    {
-        stopTimer();
-
-        timerTask = timerExecutor.scheduleAtFixedRate(() -> {
-            if (session.getCurrentCustomer() != null)
-            {
-                checkoutView.displayTimer(session.getRemainingSeconds());
-            }
-        }, 0, 250, TimeUnit.MILLISECONDS);
-    }
-
-
-    private void stopTimer()
-    {
-        if (timerTask != null)
-        {
-            timerTask.cancel(false);
-            timerTask = null;
-        }
-
-        System.out.println();
-    }
 }

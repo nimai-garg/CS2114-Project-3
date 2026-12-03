@@ -18,6 +18,11 @@ public class Customer
 
     Customer(int currDay, int itemCount)
     {
+        this(currDay, itemCount, false);
+    }
+
+    Customer(int currDay, int itemCount, boolean featuredSale)
+    {
         if (currDay < 1 || currDay > 7)
         {
             throw new IllegalArgumentException("Day must be between 1 and 7.");
@@ -37,7 +42,8 @@ public class Customer
         for (int i = 0; i < itemCount; i++)
         {
             GroceryLib product = products[randomInt(0, products.length - 1)];
-            groceryQueue.enqueue(new GroceryItem(product));
+            boolean onSale = (featuredSale && i == 0) || randomInt(1, 8) == 1;
+            groceryQueue.enqueue(new GroceryItem(product, currDay, onSale));
         }
     }
 
