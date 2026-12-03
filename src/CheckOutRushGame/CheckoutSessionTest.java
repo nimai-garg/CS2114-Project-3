@@ -229,6 +229,7 @@ public class CheckoutSessionTest extends student.TestCase
     public void testScannedCartStartsEmptyForNextCustomer()
     {
         startExpress("credit");
+        session.addCustomer(shopper(1, "credit"));
 
         GroceryItem firstItem = session.scanNextItem();
         List<GroceryItem> firstCart = session.getScannedItems();
