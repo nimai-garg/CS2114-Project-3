@@ -63,4 +63,6 @@ The final build keeps the Express Lane and seven-day career. It adds daily price
 | `ToolClass.java` | Nimai Garg wrote, reviewed, and tested the console helpers. | |
 
 ## GenAI Usage Note
-GenAI was used for revising a minor part of our checkoutView class. GenAI was also used to check with Codex by ChatGPT against the Deliverable 5 Instructions + Rubric and Project 3 Overview if anything was missing and what needs to be done to complete the project, so that we don't forget anything.
+GenAI was used for revising a minor part of our checkoutView class.
+
+Since D4: GenAI was also used to check with Codex by ChatGPT against the Deliverable 5 Instructions + Rubric and Project 3 Overview if anything was missing and what needs to be done to complete the project, so that we don't forget anything.
