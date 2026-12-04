@@ -24,7 +24,7 @@ public class CheckoutView
         int minutes = remaining / 60;
         int secs = remaining % 60;
 
-        System.out.print("\r" + String.format(Locale.US, "Time remaining: %02d:%02d", minutes, secs));
+        System.out.print("\r" + String.format(Locale.US, "Time remaining: %02d:%02d", minutes, secs) + ": ");
     }
 
 
