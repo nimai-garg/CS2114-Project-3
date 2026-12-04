@@ -3,7 +3,7 @@
 ## How to Run the Project
 
 Open `CS2114-Project-3` in Eclipse with `CS2-Support`, `CS2GraphWindowLib`, and `CS2DataStructuresLib` in the same workspace. The code and tests are in `src/CheckOutRushGame/`. Enable **Project > Build Automatically** to compile them.
-- **Prior to Play:** Go to preferences or settings in eclipse, then search console. At the bottom of the settings in console, there will be a toggle-able setting called interpret ASCII control characters. Set that to on and also set on interpret carriage return (\r) as control character.
+- **Prior to Play:** Go to preferences or settings in Eclipse. Then type in the search bar: console. At the bottom of the settings in console, there will be a toggle-able setting called interpret ASCII control characters. Set that to on and also set on interpret carriage return (\r) as control character.
 - **Game:** Right-click `Main.java` and select **Run As > Java Application**. In the console, choose **1** to serve the next customer or **2** to switch lanes. Type `scan` once per item, then enter the total and the change if prompted. During checkout, use `cart` to review scanned prices or enter `calc 2.50 + 3.25` to use the calculator.
 - **Tests:** Right-click the package and select **Run As > JUnit Test**. In the JUnit run configuration, select **Java 17 or 21** under **JRE** and enter `-Djava.security.manager=allow` under **Arguments > VM arguments** for `student.TestCase`. The final suite passed all 60 tests with Java 17. The 58 model tests run independently of the view. The two `CheckoutConsoleTest` methods exercise input recovery, sale display, and the calculator through the game.
 
