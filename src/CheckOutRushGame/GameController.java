@@ -60,14 +60,13 @@ public class GameController
             input = ToolClass.readInput(waitMillis);
             if (session.expireCheckoutIfNeeded())
             {
-                checkoutView.displayMessage("");
                 checkoutView.displayTimer(0);
                 endCheckOut();
                 return;
             }
             if (input == null)
             {
-                checkoutView.displayTimerTick(session.getRemainingSeconds());
+                checkoutView.displayTimer(session.getRemainingSeconds());
             }
         }
         while (input == null);

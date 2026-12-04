@@ -28,12 +28,6 @@ public class CheckoutView
     }
 
 
-    void displayTimerTick(double seconds)
-    {
-        displayTimer(seconds);
-    }
-
-
     public void displayPlayerInfo(Player player)
     {
         System.out.println("==========================================");
@@ -114,7 +108,7 @@ public class CheckoutView
         {
             displayMessage("Enter the grocery total. Use the sale price for marked items.");
         }
-        ToolClass.print("\n> ");
+        displayTimer(session.getRemainingSeconds());
     }
 
 
