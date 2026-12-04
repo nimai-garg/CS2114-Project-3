@@ -20,7 +20,7 @@ Deliverable 3 predicted changes to four classes. The Express Lane touched those 
 
 Compared with the D3 plan, we added manual scanning to exercise the early-payment guard and a shift recap before advancing. Timeout records a zero rating and ends the career, which required a change to `CheckoutGame`. The tests cover interleaved FIFO, lane boundaries, early or repeated payment, invalid amounts and expressions, and timeout.
 
-The console updates after input, so it reports expiration on the next input if the player pauses. A read-only checkout status object would make the next display cheaper to add by providing the lane counts, timer, and payment phase in one call.
+The console displays the remaining checkout time about once a second while waiting for input and reports expiration without waiting for Enter. A read-only checkout status object would make the next display cheaper to add by providing the lane counts, timer, and payment phase in one call.
 
 ## Final Build
 
@@ -52,7 +52,7 @@ The final build keeps the Express Lane and seven-day career. It adds daily price
 | `Customer.java` | Nimai Garg, Siqi Chen, and Sudeep Rawal wrote and tested the customer model. Added day-based pricing and sale item generation for carts. |
 | `CustomerTest.java` | Siqi Chen, Sudeep Rawal, and Nimai Garg wrote and tested the customer cases. |
 | `EmptyQueueException.java` | Siqi Chen wrote and reviewed the queue exception. |
-| `GameController.java` | Nimai Garg wrote, reviewed, and tested the controller. Sudeep Rawal updated timer and console flow. Added cart and calculator commands, tightened amount input, and refreshed the countdown after each input. |
+| `GameController.java` | Nimai Garg wrote, reviewed, and tested the controller. Sudeep Rawal updated timer and console flow. Added cart and calculator commands and tightened amount input. |
 | `GroceryItem.java` | Siqi Chen wrote and tested the grocery item model. Added daily price increases and sale prices calculated in cents. |
 | `GroceryItemTest.java` | Siqi Chen wrote and tested the grocery item cases. Added price rounding and sale display tests. |
 | `GroceryLib.java` | Siqi Chen and Sudeep Rawal wrote and reviewed the grocery catalog. |

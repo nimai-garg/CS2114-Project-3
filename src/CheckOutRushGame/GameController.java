@@ -51,12 +51,26 @@ public class GameController
             }
             return;
         }
-        String input = ToolClass.readInput();
-        if (session.expireCheckoutIfNeeded())
+        String input;
+        do
         {
-            endCheckOut();
-            return;
+            double remaining = session.getRemainingSeconds();
+            long waitMillis = Math.max(1L,
+                (long)Math.ceil(Math.min(remaining, 1.0) * 1000));
+            input = ToolClass.readInput(waitMillis);
+            if (session.expireCheckoutIfNeeded())
+            {
+                checkoutView.displayMessage("");
+                checkoutView.displayTimer(0);
+                endCheckOut();
+                return;
+            }
+            if (input == null)
+            {
+                checkoutView.displayTimerTick(session.getRemainingSeconds());
+            }
         }
+        while (input == null);
         if ("scan".equalsIgnoreCase(input))
         {
             try

@@ -28,6 +28,14 @@ public class CheckoutView
     }
 
 
+    void displayTimerTick(double seconds)
+    {
+        displayMessage("");
+        displayTimer(seconds);
+        ToolClass.print("> ");
+    }
+
+
     public void displayPlayerInfo(Player player)
     {
         System.out.println("==========================================");
