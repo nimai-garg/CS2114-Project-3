@@ -24,15 +24,13 @@ public class CheckoutView
         int minutes = remaining / 60;
         int secs = remaining % 60;
 
-        System.out.printf("Time remaining: %02d:%02d%n", minutes, secs);
+        System.out.print("\r" + String.format(Locale.US, "Time remaining: %02d:%02d", minutes, secs));
     }
 
 
     void displayTimerTick(double seconds)
     {
-        displayMessage("");
         displayTimer(seconds);
-        ToolClass.print("> ");
     }
 
 
@@ -102,7 +100,6 @@ public class CheckoutView
             return;
         }
         displayMessage("");
-        displayTimer(session.getRemainingSeconds());
         if (customer.getItemCount() > 0)
         {
             displayMessage("Type scan for the next item. Items left: "
